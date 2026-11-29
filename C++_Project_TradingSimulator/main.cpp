@@ -1,115 +1,119 @@
 
 #include <iostream>
-#include <string>
-
-// [헤더 파일 포함]
-// 다른 파일에서 선언한 클래스를 main.cpp에서 사용한다.
 #include "StockData.h"
 #include "Portfolio.h"
 
-using namespace std;
-
 int main()
 {
-    cout << "================================" << endl;
-    cout << " Quant Trading Simulator" << endl;
-    cout << "================================" << endl;
+    std::cout << "Quant Trading Simulator"
+              << std::endl;
 
     // ==========================================
-    // 기능 1. 주가 데이터 관리
+    // 1. 주가 데이터 관리
     // ==========================================
 
-    // [클래스와 객체]
-    // StockData는 클래스이고 stock1은 실제 객체이다.
-    // new 없이 생성한 지역 객체는 스코프 종료 시 자동 소멸한다.
+    // [개념: 클래스, 객체, 생성자]
+    // StockData 클래스의 지역 객체 생성
     StockData stock1("Samsung");
 
-    // [멤버 접근 연산자 .]
-    // 객체의 public 멤버 함수에 접근하여
-    // 과거 5일간의 가상 주가를 저장한다.
+    // [개념: 멤버 함수 호출]
+    // 주가 데이터 5개 저장
     stock1.addPrice(50000);
     stock1.addPrice(52000);
     stock1.addPrice(51000);
     stock1.addPrice(54000);
     stock1.addPrice(55000);
 
-    cout << "\n[Stock Price History]\n";
+    std::cout << "\n[Stock Price History]"
+              << std::endl;
 
-    // [멤버 함수 호출]
-    // stock1 객체에 저장된 데이터를 출력한다.
+    // [개념: 객체 멤버 접근 연산자 .]
     stock1.printInfo();
 
     // ==========================================
-    // 기능 2. 이동평균선 계산
+    // 2. 기존 이동평균선 계산
     // ==========================================
 
-    cout << "\n[Moving Average Analysis]\n";
+    std::cout << "\n[Moving Average Analysis]"
+              << std::endl;
 
-    // [함수와 매개변수]
-    // calculateMA()에 기간을 전달한다.
-    // 함수에서 계산한 double 값을 반환받아 출력한다.
-    cout << "3-Day MA: "
-         << stock1.calculateMA(3) << endl;
+    std::cout << "3-Day MA: "
+              << stock1.calculateMA(3)
+              << std::endl;
 
-    cout << "5-Day MA: "
-         << stock1.calculateMA(5) << endl;
+    std::cout << "5-Day MA: "
+              << stock1.calculateMA(5)
+              << std::endl;
 
     // ==========================================
-    // 기능 3. 모의 매수·매도
+    // 3. 11월 29일 추가 기능
+    // 과거 날짜별 이동평균 계산
     // ==========================================
 
-    // [포인터]
-    // Portfolio*는 Portfolio 객체의 주소를
-    // 저장할 수 있는 포인터 자료형이다.
+    // 여섯 번째 주가 추가
+    stock1.addPrice(56000);
 
-    // [동적 객체 생성]
-    // new를 사용하여 Portfolio 객체를 동적으로 생성한다.
-    // 생성자에 초기 투자금 100만원을 전달한다.
+    std::cout
+        << "\n[Historical Moving Average Test]"
+        << std::endl;
+
+    // [개념: 매개변수, 반환값]
+    // 인덱스 4 = 5일차
+    // 최근 5일 주가 평균
+    std::cout << "Day 5 MA: "
+              << stock1.calculateMAAt(4, 5)
+              << std::endl;
+
+    // 인덱스 5 = 6일차
+    // 2일차부터 6일차까지의 평균
+    std::cout << "Day 6 MA: "
+              << stock1.calculateMAAt(5, 5)
+              << std::endl;
+
+    // ==========================================
+    // 4. 포트폴리오 모의 매매
+    // ==========================================
+
+    // [개념: 포인터, 동적 객체 생성]
+    // new를 이용해 Portfolio 객체 생성
     Portfolio* account = new Portfolio(1000000);
 
-    cout << "\n[Trading Simulation]\n";
+    std::cout << "\n[Trading Simulation]"
+              << std::endl;
 
-    // [포인터 멤버 접근 연산자 ->]
-    // ->를 이용해 포인터가 가리키는 객체의
-    // public 멤버 함수를 호출한다.
-
-    // 주당 50000원에 10주 매수
+    // [개념: 포인터 멤버 접근 연산자 ->]
+    // 주당 50,000원에 10주 매수
     account->buy(50000, 10);
 
-    // 주당 55000원에 5주 매도
+    // 주당 55,000원에 5주 매도
     account->sell(55000, 5);
 
-    // [멤버 함수]
-    // 현재 주가 55000원을 기준으로 평가자산 출력
+    // 현재 주가 55,000원 기준 계좌 출력
     account->printAccount(55000);
 
     // ==========================================
-    // 기능 4. 거래 오류 검사
+    // 5. 오류 처리 테스트
     // ==========================================
 
-    cout << "\n[Trading Error Test]\n";
+    std::cout << "\n[Trading Error Test]"
+              << std::endl;
 
-    // [조건문]
-    // buy() 내부에서 잔고가 충분한지 검사한다.
-    // 현금이 부족하므로 매수 실패가 출력되어야 한다.
+    // 현금 부족 상황
     account->buy(100000, 100);
 
-    // [조건문]
-    // sell() 내부에서 보유 수량을 검사한다.
-    // 현재 보유한 주식은 5주이므로 매도 실패한다.
+    // 보유 주식 부족 상황
     account->sell(55000, 100);
 
     // ==========================================
-    // 동적 메모리 해제
+    // 6. 동적 메모리 해제
     // ==========================================
 
-    // [delete]
-    // new로 생성한 객체를 사용한 후 메모리를 해제한다.
-    // delete 시 객체의 소멸자도 호출된다.
+    // [개념: delete 연산자]
+    // new로 생성한 객체의 메모리 해제
     delete account;
 
-    // [nullptr]
-    // 해제한 메모리 주소를 더 이상 가리키지 않도록 한다.
+    // [개념: nullptr]
+    // 해제된 객체를 가리키지 않도록 설정
     account = nullptr;
 
     return 0;
