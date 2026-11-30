@@ -2,37 +2,32 @@
 #include "Portfolio.h"
 #include <iostream>
 
-// [개념: 생성자]
-// 초기 현금과 보유 수량을 설정한다.
+// [생성자, 범위 지정 연산자]
 Portfolio::Portfolio(double initialCash)
 {
+    // [대입 연산자, 멤버 변수 초기화]
     cash = initialCash;
     shares = 0;
 }
 
-// =============================================
-// 매수 함수
-// =============================================
-
+// [멤버 함수, bool 반환형, 매개변수]
 bool Portfolio::buy(double price, int quantity)
 {
-    // [개념: 조건문, 논리 OR]
-    // 가격 또는 수량이 잘못된 경우
+    // [조건문, 비교 연산자, 논리 OR]
     if (price <= 0 || quantity <= 0)
     {
         std::cout
             << "Buy Failed: Invalid Price or Quantity"
             << std::endl;
 
+        // [반환문, bool]
         return false;
     }
 
-    // [개념: 산술 연산자]
-    // 매수에 필요한 총 금액 계산
+    // [지역 변수, 산술 연산자]
     double cost = price * quantity;
 
-    // [개념: 비교 연산자]
-    // 현금이 부족하면 매수 불가
+    // [조건문, 비교 연산자]
     if (cash < cost)
     {
         std::cout << "Buy Failed: Not Enough Cash"
@@ -41,28 +36,23 @@ bool Portfolio::buy(double price, int quantity)
         return false;
     }
 
-    // [개념: 복합 대입 연산자]
-    // 매수 금액만큼 현금 감소
+    // [복합 대입 연산자]
     cash -= cost;
-
-    // 매수 수량만큼 보유 주식 증가
     shares += quantity;
 
+    // [표준 출력]
     std::cout << "Buy Success: "
               << quantity << " shares at "
               << price << std::endl;
 
+    // [반환문, bool]
     return true;
 }
 
-// =============================================
-// 매도 함수
-// =============================================
-
+// [멤버 함수, bool 반환형, 매개변수]
 bool Portfolio::sell(double price, int quantity)
 {
-    // [개념: 조건문]
-    // 가격 또는 수량이 잘못된 경우
+    // [조건문, 논리 OR]
     if (price <= 0 || quantity <= 0)
     {
         std::cout
@@ -72,7 +62,7 @@ bool Portfolio::sell(double price, int quantity)
         return false;
     }
 
-    // 보유한 주식보다 많이 매도할 수 없다.
+    // [조건문, 비교 연산자]
     if (shares < quantity)
     {
         std::cout << "Sell Failed: Not Enough Shares"
@@ -81,38 +71,27 @@ bool Portfolio::sell(double price, int quantity)
         return false;
     }
 
-    // [개념: 복합 대입 연산자]
-    // 매도 금액만큼 현금 증가
+    // [복합 대입 연산자, 산술 연산자]
     cash += price * quantity;
-
-    // 매도 수량만큼 보유 주식 감소
     shares -= quantity;
 
     std::cout << "Sell Success: "
               << quantity << " shares at "
               << price << std::endl;
 
+    // [반환문, bool]
     return true;
 }
 
-// =============================================
-// 포트폴리오 출력 함수
-// =============================================
-
+// [멤버 함수, const, 매개변수]
 void Portfolio::printAccount(double currentPrice) const
 {
-    // [개념: 산술 연산]
-    // 총 평가자산 = 현금 + 주식 평가금액
+    // [지역 변수, 산술 연산자]
     double totalAsset = cash + shares * currentPrice;
 
+    // [표준 출력]
     std::cout << "[Portfolio Status]" << std::endl;
-
-    std::cout << "Cash: "
-              << cash << std::endl;
-
-    std::cout << "Shares: "
-              << shares << std::endl;
-
-    std::cout << "Total Asset: "
-              << totalAsset << std::endl;
+    std::cout << "Cash: " << cash << std::endl;
+    std::cout << "Shares: " << shares << std::endl;
+    std::cout << "Total Asset: " << totalAsset << std::endl;
 }

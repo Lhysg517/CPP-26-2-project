@@ -2,94 +2,85 @@
 #include "StockData.h"
 #include <iostream>
 
-// [개념: 생성자 정의]
-// :: 는 범위 지정 연산자이다.
-// StockData 클래스의 생성자라는 의미이다.
+// [생성자, 범위 지정 연산자]
 StockData::StockData(std::string name)
 {
+    // [대입 연산자, 멤버 변수 초기화]
     stockName = name;
     priceCount = 0;
 }
 
-// [개념: 멤버 함수 정의]
-// 새로운 주가를 저장한다.
+// [멤버 함수, 매개변수]
 void StockData::addPrice(double p)
 {
-    // [개념: 조건문, 논리 AND 연산자]
-    // 배열에 빈 공간이 있고 가격이 양수일 때 저장
+    // [조건문, 비교 연산자, 논리 AND]
     if (priceCount < 30 && p > 0)
     {
-        // [개념: 배열 인덱스]
+        // [배열, 인덱스, 대입 연산자]
         prices[priceCount] = p;
 
-        // [개념: 증가 연산자]
+        // [증가 연산자]
         priceCount++;
     }
     else
     {
+        // [표준 출력]
         std::cout
             << "Add Price Failed: Invalid Price or Full Array"
             << std::endl;
     }
 }
 
-// [개념: const 멤버 함수]
-// 객체의 데이터를 변경하지 않고 출력한다.
+// [멤버 함수, const]
 void StockData::printInfo() const
 {
+    // [표준 출력, 문자열]
     std::cout << "Stock Name: "
               << stockName << std::endl;
 
-    // [개념: for 반복문]
-    // 저장된 주가 데이터 전체 출력
+    // [for 반복문, 지역 변수, 비교 연산자, 증가 연산자]
     for (int i = 0; i < priceCount; i++)
     {
+        // [배열 접근, 산술 연산자]
         std::cout << "Day " << i + 1
                   << " Price: " << prices[i]
                   << std::endl;
     }
 }
 
-// [개념: 반환형 double, 매개변수 int]
-// 최근 period일의 이동평균을 계산한다.
+// [멤버 함수, 반환형, 매개변수, const]
 double StockData::calculateMA(int period) const
 {
-    // [개념: 조건문, 논리 OR 연산자]
-    // 계산 기간이 잘못되었거나 데이터가 부족한 경우
+    // [조건문, 비교 연산자, 논리 OR]
     if (period <= 0 || period > priceCount)
     {
         std::cout << "MA Failed: Invalid Period"
                   << std::endl;
 
+        // [반환문]
         return 0;
     }
 
-    // [개념: 지역 변수]
+    // [지역 변수, 초기화]
     double sum = 0;
 
-    // 최근 period개 주가를 더한다.
+    // [for 반복문, 배열]
     for (int i = priceCount - period;
          i < priceCount; i++)
     {
-        // [개념: 복합 대입 연산자]
-        // sum = sum + prices[i] 와 같다.
+        // [복합 대입 연산자]
         sum += prices[i];
     }
 
-    // [개념: 반환값]
+    // [반환문, 산술 연산자]
     return sum / period;
 }
 
-// =============================================
-// [11월 29일 신규 기능]
-// 특정 날짜를 기준으로 이동평균을 계산한다.
-// =============================================
-
+// [11월 29일 추가, 멤버 함수, 매개변수, const]
 double StockData::calculateMAAt(
     int endIndex, int period) const
 {
-    // [개념: 조건문, 논리 OR]
-    // 잘못된 날짜 또는 계산 기간 검사
+    // [조건문, 비교 연산자, 논리 OR]
     if (endIndex < 0 ||
         endIndex >= priceCount ||
         period <= 0 ||
@@ -102,19 +93,35 @@ double StockData::calculateMAAt(
         return 0;
     }
 
-    // [개념: 지역 변수]
-    // 이동평균 계산을 위한 합계 변수
+    // [지역 변수]
     double sum = 0;
 
-    // [개념: 배열, for 반복문]
-    // 지정한 날짜부터 과거 period개 주가를 더한다.
+    // [for 반복문, 배열 인덱스, 산술 연산자]
     for (int i = endIndex - period + 1;
          i <= endIndex; i++)
     {
+        // [복합 대입 연산자]
         sum += prices[i];
     }
 
-    // [개념: 함수 반환]
-    // 주가 합계를 계산 기간으로 나눈다.
+    // [반환문, 산술 연산자]
     return sum / period;
+}
+
+// [11월 30일 추가, 멤버 함수, 범위 지정 연산자, const]
+double StockData::getPriceAt(int index) const
+{
+    // [조건문, 비교 연산자, 논리 OR]
+    if (index < 0 || index >= priceCount)
+    {
+        std::cout
+            << "Price Lookup Failed: Invalid Index"
+            << std::endl;
+
+        // [반환문]
+        return 0;
+    }
+
+    // [배열 인덱스, 반환문]
+    return prices[index];
 }
