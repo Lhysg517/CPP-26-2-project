@@ -2,6 +2,7 @@
 #include <iostream>
 #include "StockData.h"
 #include "Portfolio.h"
+#include "TradingStrategy.h"
 
 // [main 함수]
 int main()
@@ -109,6 +110,23 @@ int main()
 
     // [널 포인터, nullptr]
     account = nullptr;
+
+    // =====================================
+    // 12월 1일 추가 기능 
+    // 12월 1일 TradingStrategy 클래스 테스트
+    // =====================================
+
+    //[클래스, 객체, 생성자]
+    TradingStrategy strategy1(3, 5);
+
+    //[멤버 함수 호출]
+    strategy1.printInfo();
+
+    //[클래스, 객체, 생성자]
+    TradingStrategy strategy2(5, 3);
+
+    //[멤버 함수 호출]
+    strategy2.printInfo();
 
     // [반환문]
     return 0;
