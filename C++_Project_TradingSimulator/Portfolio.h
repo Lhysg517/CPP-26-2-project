@@ -16,11 +16,9 @@ public:
 
     // [멤버 함수, bool 반환형, 매개변수]
     bool buy(double price, int quantity);
-
-    // [멤버 함수, bool 반환형, 매개변수]
     bool sell(double price, int quantity);
 
-    // [멤버 함수, const, 매개변수]
+    // [const 멤버 함수]
     void printAccount(double currentPrice) const;
 };
 

@@ -1,4 +1,3 @@
-
 #ifndef STOCKDATA_H
 #define STOCKDATA_H
 
@@ -13,8 +12,6 @@ private:
 
     // [배열, 멤버 변수]
     double prices[30];
-
-    // [멤버 변수, 자료형]
     int priceCount;
 
 public:
@@ -27,14 +24,14 @@ public:
     // [멤버 함수, const]
     void printInfo() const;
 
-    // [멤버 함수, 반환형, 매개변수, const]
+    // [멤버 함수, 반환형, const]
     double calculateMA(int period) const;
-
-    // [멤버 함수, 매개변수, const]
     double calculateMAAt(int endIndex, int period) const;
-
-    // [11월 30일 추가, 멤버 함수, 매개변수, 반환형, const]
     double getPriceAt(int index) const;
+
+    // 12월 2일 추가
+    // [멤버 함수, 접근자, const]
+    int getPriceCount() const;
 };
 
 #endif
