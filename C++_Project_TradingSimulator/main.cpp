@@ -28,42 +28,32 @@ void runSignalTest(const char* testName,
         failCount++;
 }
 
-// =============================================
-// 12월 4일 신규: 매매 신호를 실제 거래와 연결
-// =============================================
-
-// [함수, 참조자, const, bool 반환형, 매개변수]
+// [함수, 참조자, const, bool 반환형, 열거형]
 bool executeSignalTrade(Portfolio& account,
                         const StockData& stock,
                         const TradingStrategy& strategy,
                         int index,
                         int quantity)
 {
-    // [지역 변수, 열거형, 멤버 함수 호출]
+    // [지역 변수, 멤버 함수 호출]
     TradeSignal signal = strategy.generateSignal(stock, index);
 
-    // [표준 출력, 함수 호출]
     std::cout << "Day " << index + 1
               << " Signal: " << signalToString(signal)
               << std::endl;
 
-    // [조건문, 비교 연산자]
-    if (signal == TradeSignal::INVALID)
+    // [조건문, 열거형]
+    if (signal == TradeSignal::INVALID ||
+        signal == TradeSignal::HOLD)
     {
-        std::cout << "Trade Skipped: INVALID" << std::endl;
+        std::cout << "Trade Skipped: "
+                  << signalToString(signal) << std::endl;
         return false;
     }
 
-    if (signal == TradeSignal::HOLD)
-    {
-        std::cout << "Trade Skipped: HOLD" << std::endl;
-        return false;
-    }
-
-    // [멤버 함수 호출, 반환값]
+    // [멤버 함수, 반환값]
     double price = stock.getPriceAt(index);
 
-    // [조건문, 열거형, 반환문]
     if (signal == TradeSignal::BUY)
         return account.buy(price, quantity);
 
@@ -71,6 +61,73 @@ bool executeSignalTrade(Portfolio& account,
         return account.sell(price, quantity);
 
     return false;
+}
+
+// =============================================
+// 12월 5일 신규 기능: 날짜별 자동 백테스팅
+// =============================================
+
+// [함수, const 참조자, 매개변수, 객체]
+void runBasicBacktest(const StockData& stock,
+                      const TradingStrategy& strategy,
+                      double initialCash,
+                      int quantity)
+{
+    // [객체, 생성자, 지역 변수]
+    Portfolio backtestAccount(initialCash);
+    int executedTrades = 0;
+    bool hasPosition = false;
+
+    std::cout << "\n[Basic Backtest]" << std::endl;
+
+    // [for 반복문, 비교 연산자, 증가 연산자]
+    // 3일/5일 전략은 6일차부터 교차 판단 가능
+    for (int index = 5; index < stock.getPriceCount(); index++)
+    {
+        // [열거형, 멤버 함수 호출]
+        TradeSignal signal =
+            strategy.generateSignal(stock, index);
+
+        std::cout << "Day " << index + 1
+                  << " | Price: " << stock.getPriceAt(index)
+                  << " | Signal: " << signalToString(signal)
+                  << std::endl;
+
+        // [조건문, 논리 연산자]
+        if (signal == TradeSignal::BUY && !hasPosition)
+        {
+            // [bool 반환형, 조건문]
+            if (backtestAccount.buy(
+                    stock.getPriceAt(index), quantity))
+            {
+                hasPosition = true;
+                executedTrades++;
+            }
+        }
+        else if (signal == TradeSignal::SELL && hasPosition)
+        {
+            if (backtestAccount.sell(
+                    stock.getPriceAt(index), quantity))
+            {
+                hasPosition = false;
+                executedTrades++;
+            }
+        }
+        else
+        {
+            // [조건문, 열거형]
+            std::cout << "Trade Skipped" << std::endl;
+        }
+    }
+
+    // [표준 출력, 멤버 함수 호출]
+    std::cout << "[Basic Backtest Summary]" << std::endl;
+
+    std::cout << "Executed Trades: "
+              << executedTrades << std::endl;
+
+    backtestAccount.printAccount(
+        stock.getPriceAt(stock.getPriceCount() - 1));
 }
 
 // [main 함수]
@@ -85,7 +142,6 @@ int main()
     // [클래스, 객체, 생성자]
     StockData stock1("Samsung");
 
-    // [객체 멤버 접근 연산자, 멤버 함수 호출]
     stock1.addPrice(50000);
     stock1.addPrice(52000);
     stock1.addPrice(51000);
@@ -96,12 +152,12 @@ int main()
     stock1.printInfo();
 
     // =============================================
-    // 2. 최근 이동평균 계산
+    // 2. 이동평균 계산
     // =============================================
 
+    // [멤버 함수, 인수, 반환값]
     std::cout << "\n[Moving Average Analysis]" << std::endl;
 
-    // [멤버 함수, 인수, 반환값]
     std::cout << "3-Day MA: "
               << stock1.calculateMA(3) << std::endl;
 
@@ -109,7 +165,7 @@ int main()
               << stock1.calculateMA(5) << std::endl;
 
     // =============================================
-    // 3. 과거 날짜별 이동평균 계산
+    // 3. 과거 날짜별 이동평균
     // =============================================
 
     // [멤버 함수 호출]
@@ -128,10 +184,9 @@ int main()
     // 4. 특정 날짜 주가 조회
     // =============================================
 
-    std::cout << "\n[Stock Price Lookup Test]"
-              << std::endl;
+    // [배열 인덱스, 반환값]
+    std::cout << "\n[Stock Price Lookup Test]" << std::endl;
 
-    // [객체, 멤버 함수 호출, 배열 인덱스]
     std::cout << "Day 1 Price: "
               << stock1.getPriceAt(0) << std::endl;
 
@@ -144,7 +199,6 @@ int main()
     std::cout << "\n[Invalid Price Lookup Test]"
               << std::endl;
 
-    // [지역 변수, 대입 연산자, 반환값]
     double invalidPrice = stock1.getPriceAt(30);
 
     std::cout << "Invalid Lookup Return: "
@@ -159,7 +213,6 @@ int main()
 
     std::cout << "\n[Trading Simulation]" << std::endl;
 
-    // [포인터 멤버 접근 연산자]
     account->buy(50000, 10);
     account->sell(55000, 5);
     account->printAccount(55000);
@@ -169,27 +222,26 @@ int main()
     account->buy(100000, 100);
     account->sell(55000, 100);
 
-    // [delete 연산자, 동적 메모리 해제, nullptr]
+    // [delete 연산자, nullptr]
     delete account;
     account = nullptr;
 
     // =============================================
-    // 6. TradingStrategy 클래스 테스트
+    // 6. 전략 클래스 테스트
     // =============================================
 
     // [클래스, 객체, 생성자]
     TradingStrategy strategy1(3, 5);
     TradingStrategy strategy2(5, 3);
 
-    // [멤버 함수 호출]
     strategy1.printInfo();
     strategy2.printInfo();
 
     // =============================================
-    // 7. 매매 신호 테스트 데이터
+    // 7. 신호 테스트 데이터
     // =============================================
 
-    // [클래스, 객체, 배열 초기화]
+    // [객체, 배열 초기화, for 반복문]
     StockData signalStock("CrossTest");
 
     double testPrices[13] = {
@@ -198,17 +250,18 @@ int main()
         120, 80, 80
     };
 
-    // [for 반복문, 배열 인덱스, 멤버 함수 호출]
     for (int i = 0; i < 13; i++)
+    {
         signalStock.addPrice(testPrices[i]);
+    }
 
     // =============================================
-    // 8. BUY / SELL / HOLD 신호 테스트
+    // 8. 매매 신호 테스트
     // =============================================
 
+    // [열거형, 함수 호출]
     std::cout << "\n[Trading Signal Test]" << std::endl;
 
-    // [멤버 함수 호출, 열거형, 반환값]
     std::cout << "Day 8 Signal: "
               << signalToString(
                      strategy1.generateSignal(signalStock, 7))
@@ -230,17 +283,17 @@ int main()
               << std::endl;
 
     // =============================================
-    // 9. 경계 조건 및 오류 테스트 준비
+    // 9. 경계 조건 및 오류 테스트
     // =============================================
 
-    // [클래스, 객체, 생성자]
+    // [객체, 생성자]
     StockData flatStock("FlatTest");
     StockData shortStock("ShortTest");
 
     TradingStrategy zeroPeriodStrategy(0, 5);
     TradingStrategy samePeriodStrategy(5, 5);
 
-    // [for 반복문, 멤버 함수 호출]
+    // [for 반복문]
     for (int i = 0; i < 6; i++)
         flatStock.addPrice(100);
 
@@ -326,8 +379,7 @@ int main()
     // =============================================
 
     // [산술 연산자, 표준 출력]
-    std::cout << "\n[Signal Test Summary]"
-              << std::endl;
+    std::cout << "\n[Signal Test Summary]" << std::endl;
 
     std::cout << "PASS: " << passCount << std::endl;
     std::cout << "FAIL: " << failCount << std::endl;
@@ -335,50 +387,43 @@ int main()
               << std::endl;
 
     // =============================================
-    // 11. 12월 4일 신규 기능
-    // 신호에 따른 실제 모의 매수·매도
+    // 11. 12월 4일 신호에 따른 모의 매매
     // =============================================
 
-    // [클래스, 객체, 생성자]
+    // [지역 객체, 함수 호출, 조건문]
     Portfolio autoAccount(1000);
-
-    // [지역 변수, 초기화]
     int executedTrades = 0;
 
     std::cout << "\n[Automatic Trade Signal Test]"
               << std::endl;
 
-    // [조건문, 함수 호출, 증가 연산자]
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 7, 2))
-    {
         executedTrades++;
-    }
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 8, 2))
-    {
         executedTrades++;
-    }
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 9, 2))
-    {
         executedTrades++;
-    }
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 12, 2))
-    {
         executedTrades++;
-    }
 
-    // [표준 출력, 멤버 함수 호출]
     std::cout << "Executed Trades: "
               << executedTrades << std::endl;
 
-    autoAccount.printAccount(
-        signalStock.getPriceAt(12));
+    autoAccount.printAccount(signalStock.getPriceAt(12));
+
+    // =============================================
+    // 12. 12월 5일 신규: 기초 백테스팅
+    // =============================================
+
+    // [함수 호출, 객체, 인수]
+    runBasicBacktest(signalStock, strategy1, 1000, 2);
 
     // [반환문]
     return 0;
