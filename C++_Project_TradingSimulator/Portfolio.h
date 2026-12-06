@@ -1,4 +1,3 @@
-
 #ifndef PORTFOLIO_H
 #define PORTFOLIO_H
 
@@ -20,6 +19,9 @@ public:
 
     // [const 멤버 함수]
     void printAccount(double currentPrice) const;
+
+    // [접근자, const 멤버 함수, 반환형]
+    double getTotalAsset(double currentPrice) const;
 };
 
 #endif

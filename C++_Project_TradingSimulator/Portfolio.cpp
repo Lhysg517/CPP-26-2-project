@@ -1,4 +1,3 @@
-
 #include "Portfolio.h"
 #include <iostream>
 
@@ -14,8 +13,9 @@ bool Portfolio::buy(double price, int quantity)
 {
     if (price <= 0 || quantity <= 0)
     {
-        std::cout << "Buy Failed: Invalid Price or Quantity"
-                  << std::endl;
+        std::cout
+            << "Buy Failed: Invalid Price or Quantity"
+            << std::endl;
         return false;
     }
 
@@ -45,8 +45,9 @@ bool Portfolio::sell(double price, int quantity)
 {
     if (price <= 0 || quantity <= 0)
     {
-        std::cout << "Sell Failed: Invalid Price or Quantity"
-                  << std::endl;
+        std::cout
+            << "Sell Failed: Invalid Price or Quantity"
+            << std::endl;
         return false;
     }
 
@@ -68,10 +69,16 @@ bool Portfolio::sell(double price, int quantity)
     return true;
 }
 
-// [const 멤버 함수, 산술 연산자]
+// [접근자, const 멤버 함수, 산술 연산자]
+double Portfolio::getTotalAsset(double currentPrice) const
+{
+    return cash + shares * currentPrice;
+}
+
+// [const 멤버 함수, 멤버 함수 호출, 표준 출력]
 void Portfolio::printAccount(double currentPrice) const
 {
-    double totalAsset = cash + shares * currentPrice;
+    double totalAsset = getTotalAsset(currentPrice);
 
     std::cout << "[Portfolio Status]" << std::endl;
     std::cout << "Cash: " << cash << std::endl;
