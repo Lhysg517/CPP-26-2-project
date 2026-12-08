@@ -9,12 +9,13 @@ Portfolio::Portfolio(double initialCash)
     shares = 0;
 }
 
-// [멤버 함수, bool 반환형, 조건문]
-bool Portfolio::buy(double price, int quantity)
+// [멤버 함수, bool 반환형, 조건문, 기본 인수]
+bool Portfolio::buy(double price, int quantity, int day)
 {
-    if (price <= 0 || quantity <= 0)
+    // [조건문, 논리 OR, 비교 연산자]
+    if (price <= 0 || quantity <= 0 || day < 0)
     {
-        std::cout << "Buy Failed: Invalid Price or Quantity"
+        std::cout << "Buy Failed: Invalid Price, Quantity or Day"
                   << std::endl;
         return false;
     }
@@ -24,8 +25,7 @@ bool Portfolio::buy(double price, int quantity)
 
     if (cash < cost)
     {
-        std::cout << "Buy Failed: Not Enough Cash"
-                  << std::endl;
+        std::cout << "Buy Failed: Not Enough Cash" << std::endl;
         return false;
     }
 
@@ -33,32 +33,28 @@ bool Portfolio::buy(double price, int quantity)
     cash -= cost;
     shares += quantity;
 
-    // [STL vector, 멤버 함수, 열거형, 객체 생성]
-    transactions.emplace_back(
-        TransactionType::BUY, price, quantity
-    );
+    // [STL vector, 객체 생성, 멤버 함수]
+    transactions.emplace_back(TransactionType::BUY, price, quantity, day);
 
-    std::cout << "Buy Success: " << quantity
-              << " shares at " << price
-              << std::endl;
-
+    std::cout << "Buy Success: " << quantity << " shares at "
+              << price << std::endl;
     return true;
 }
 
-// [멤버 함수, bool 반환형, 조건문]
-bool Portfolio::sell(double price, int quantity)
+// [멤버 함수, bool 반환형, 조건문, 기본 인수]
+bool Portfolio::sell(double price, int quantity, int day)
 {
-    if (price <= 0 || quantity <= 0)
+    // [조건문, 논리 OR, 비교 연산자]
+    if (price <= 0 || quantity <= 0 || day < 0)
     {
-        std::cout << "Sell Failed: Invalid Price or Quantity"
+        std::cout << "Sell Failed: Invalid Price, Quantity or Day"
                   << std::endl;
         return false;
     }
 
     if (shares < quantity)
     {
-        std::cout << "Sell Failed: Not Enough Shares"
-                  << std::endl;
+        std::cout << "Sell Failed: Not Enough Shares" << std::endl;
         return false;
     }
 
@@ -66,15 +62,11 @@ bool Portfolio::sell(double price, int quantity)
     cash += price * quantity;
     shares -= quantity;
 
-    // [STL vector, 멤버 함수, 열거형, 객체 생성]
-    transactions.emplace_back(
-        TransactionType::SELL, price, quantity
-    );
+    // [STL vector, 객체 생성, 멤버 함수]
+    transactions.emplace_back(TransactionType::SELL, price, quantity, day);
 
-    std::cout << "Sell Success: " << quantity
-              << " shares at " << price
-              << std::endl;
-
+    std::cout << "Sell Success: " << quantity << " shares at "
+              << price << std::endl;
     return true;
 }
 
@@ -90,8 +82,14 @@ void Portfolio::printAccount(double currentPrice) const
     std::cout << "[Portfolio Status]" << std::endl;
     std::cout << "Cash: " << cash << std::endl;
     std::cout << "Shares: " << shares << std::endl;
-    std::cout << "Total Asset: "
-              << getTotalAsset(currentPrice) << std::endl;
+    std::cout << "Total Asset: " << getTotalAsset(currentPrice)
+              << std::endl;
+}
+
+// [접근자, const 멤버 함수, STL vector]
+std::size_t Portfolio::getTransactionCount() const
+{
+    return transactions.size();
 }
 
 // [const 멤버 함수, STL vector, 반복문, 참조자]
@@ -102,8 +100,9 @@ void Portfolio::printTransactions() const
     // [출력 형식 지정자]
     std::cout << std::left
               << std::setw(5) << "No."
+              << std::setw(6) << "Day"
               << std::setw(8) << "Type"
-              << std::setw(9) << "Price"
+              << std::setw(10) << "Price"
               << std::setw(11) << "Quantity"
               << "Amount" << std::endl;
 
@@ -112,22 +111,26 @@ void Portfolio::printTransactions() const
     {
         const Transaction& record = transactions[i];
 
-        // [조건 연산자, 열거형, 포인터]
+        // [조건 연산자, 열거형]
         const char* typeName =
-            (record.getType() == TransactionType::BUY)
-            ? "BUY" : "SELL";
+            (record.getType() == TransactionType::BUY) ? "BUY" : "SELL";
+
+        std::cout << std::setw(5) << i + 1;
+
+        if (record.getDay() == 0)
+            std::cout << std::setw(6) << "-";
+        else
+            std::cout << std::setw(6) << record.getDay();
 
         // [멤버 함수 호출, 출력 형식 지정자]
-        std::cout << std::setw(5) << i + 1
-                  << std::setw(8) << typeName
-                  << std::setw(9) << record.getPrice()
+        std::cout << std::setw(8) << typeName
+                  << std::setw(10) << record.getPrice()
                   << std::setw(11) << record.getQuantity()
-                  << record.getAmount()
-                  << std::endl;
+                  << record.getAmount() << std::endl;
     }
 
-    std::cout << "Total Transactions: "
-              << transactions.size() << std::endl;
+    std::cout << "Total Transactions: " << getTransactionCount()
+              << std::endl;
 
     std::cout << std::right;
 }
