@@ -25,7 +25,8 @@ bool Portfolio::buy(double price, int quantity, int day)
 
     if (cash < cost)
     {
-        std::cout << "Buy Failed: Not Enough Cash" << std::endl;
+        std::cout << "Buy Failed: Not Enough Cash"
+                  << std::endl;
         return false;
     }
 
@@ -34,10 +35,13 @@ bool Portfolio::buy(double price, int quantity, int day)
     shares += quantity;
 
     // [STL vector, 객체 생성, 멤버 함수]
-    transactions.emplace_back(TransactionType::BUY, price, quantity, day);
+    transactions.emplace_back(
+        TransactionType::BUY, price, quantity, day
+    );
 
-    std::cout << "Buy Success: " << quantity << " shares at "
-              << price << std::endl;
+    std::cout << "Buy Success: " << quantity
+              << " shares at " << price << std::endl;
+
     return true;
 }
 
@@ -54,7 +58,8 @@ bool Portfolio::sell(double price, int quantity, int day)
 
     if (shares < quantity)
     {
-        std::cout << "Sell Failed: Not Enough Shares" << std::endl;
+        std::cout << "Sell Failed: Not Enough Shares"
+                  << std::endl;
         return false;
     }
 
@@ -63,10 +68,13 @@ bool Portfolio::sell(double price, int quantity, int day)
     shares -= quantity;
 
     // [STL vector, 객체 생성, 멤버 함수]
-    transactions.emplace_back(TransactionType::SELL, price, quantity, day);
+    transactions.emplace_back(
+        TransactionType::SELL, price, quantity, day
+    );
 
-    std::cout << "Sell Success: " << quantity << " shares at "
-              << price << std::endl;
+    std::cout << "Sell Success: " << quantity
+              << " shares at " << price << std::endl;
+
     return true;
 }
 
@@ -82,8 +90,8 @@ void Portfolio::printAccount(double currentPrice) const
     std::cout << "[Portfolio Status]" << std::endl;
     std::cout << "Cash: " << cash << std::endl;
     std::cout << "Shares: " << shares << std::endl;
-    std::cout << "Total Asset: " << getTotalAsset(currentPrice)
-              << std::endl;
+    std::cout << "Total Asset: "
+              << getTotalAsset(currentPrice) << std::endl;
 }
 
 // [접근자, const 멤버 함수, STL vector]
@@ -106,6 +114,13 @@ void Portfolio::printTransactions() const
               << std::setw(11) << "Quantity"
               << "Amount" << std::endl;
 
+    // [조건문, STL vector]
+    if (transactions.empty())
+    {
+        std::cout << "No transactions recorded."
+                  << std::endl;
+    }
+
     // [for 반복문, 인덱스, const 참조자]
     for (std::size_t i = 0; i < transactions.size(); i++)
     {
@@ -113,7 +128,8 @@ void Portfolio::printTransactions() const
 
         // [조건 연산자, 열거형]
         const char* typeName =
-            (record.getType() == TransactionType::BUY) ? "BUY" : "SELL";
+            (record.getType() == TransactionType::BUY)
+            ? "BUY" : "SELL";
 
         std::cout << std::setw(5) << i + 1;
 
@@ -126,11 +142,50 @@ void Portfolio::printTransactions() const
         std::cout << std::setw(8) << typeName
                   << std::setw(10) << record.getPrice()
                   << std::setw(11) << record.getQuantity()
-                  << record.getAmount() << std::endl;
+                  << record.getAmount()
+                  << std::endl;
     }
 
-    std::cout << "Total Transactions: " << getTransactionCount()
-              << std::endl;
+    std::cout << "Total Transactions: "
+              << getTransactionCount() << std::endl;
 
     std::cout << std::right;
+}
+
+// [const 멤버 함수, STL vector, 반복문, 열거형, 산술 연산자]
+void Portfolio::printTransactionSummary() const
+{
+    // [지역 변수, 초기화]
+    int buyCount = 0;
+    int sellCount = 0;
+    double totalBuyAmount = 0;
+    double totalSellAmount = 0;
+
+    // [범위 기반 for 반복문, const 참조자]
+    for (const Transaction& record : transactions)
+    {
+        // [조건문, 열거형, 멤버 함수 호출]
+        if (record.getType() == TransactionType::BUY)
+        {
+            buyCount++;
+            totalBuyAmount += record.getAmount();
+        }
+        else
+        {
+            sellCount++;
+            totalSellAmount += record.getAmount();
+        }
+    }
+
+    // [표준 출력, 산술 연산자]
+    std::cout << "[Transaction Summary]" << std::endl;
+    std::cout << "BUY Count: " << buyCount << std::endl;
+    std::cout << "SELL Count: " << sellCount << std::endl;
+    std::cout << "Total BUY Amount: "
+              << totalBuyAmount << std::endl;
+    std::cout << "Total SELL Amount: "
+              << totalSellAmount << std::endl;
+    std::cout << "Net Trade Cash Flow: "
+              << totalSellAmount - totalBuyAmount
+              << std::endl;
 }

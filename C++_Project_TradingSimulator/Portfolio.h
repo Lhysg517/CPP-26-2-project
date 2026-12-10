@@ -29,6 +29,7 @@ public:
     void printAccount(double currentPrice) const;
     double getTotalAsset(double currentPrice) const;
     void printTransactions() const;
+    void printTransactionSummary() const;
     std::size_t getTransactionCount() const;
 };
 
