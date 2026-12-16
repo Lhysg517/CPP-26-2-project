@@ -1,19 +1,20 @@
 #include "TradingStrategy.h"
 #include <iostream>
 
-// [생성자, 범위 지정 연산자]
-TradingStrategy::TradingStrategy(int shortP, int longP)
+// [생성자, 멤버 초기화 리스트]
+TradingStrategy::TradingStrategy(
+    int shortPeriod,
+    int longPeriod
+)
+    : shortPeriod(shortPeriod),
+      longPeriod(longPeriod)
 {
-    // [대입 연산자, 멤버 변수 초기화]
-    shortPeriod = shortP;
-    longPeriod = longP;
 }
 
-// [멤버 함수, const, 조건문]
+// [const 멤버 함수, 표준 출력]
 void TradingStrategy::printInfo() const
 {
-    std::cout << "[Trading Strategy Info]"
-              << std::endl;
+    std::cout << "\n[Trading Strategy]" << std::endl;
 
     std::cout << "Short Period: "
               << shortPeriod << std::endl;
@@ -21,72 +22,73 @@ void TradingStrategy::printInfo() const
     std::cout << "Long Period: "
               << longPeriod << std::endl;
 
-    if (isValid())
-    {
-        std::cout << "Strategy Valid: Yes"
-                  << std::endl;
-    }
-    else
-    {
-        std::cout << "Strategy Valid: No"
-                  << std::endl;
-    }
+    std::cout << "Valid Strategy: "
+              << (isValid() ? "YES" : "NO")
+              << std::endl;
 }
 
-// [bool 반환형, 비교 연산자, 논리 OR]
+// [bool 반환형, const 멤버 함수, 논리 연산자]
 bool TradingStrategy::isValid() const
 {
-    if (shortPeriod <= 0 ||
-        longPeriod <= 0 ||
-        shortPeriod >= longPeriod)
-    {
-        return false;
-    }
-
-    return true;
+    return shortPeriod > 0 &&
+           longPeriod > 0 &&
+           shortPeriod < longPeriod;
 }
 
-// ========================================
-// 12월 2일 추가: 이동평균선 교차 신호
-// ========================================
-
-// [참조자, const, 멤버 함수, 열거형 반환형]
+// [const 멤버 함수, const 참조자, 열거형]
 TradeSignal TradingStrategy::generateSignal(
-    const StockData& stock, int currentIndex) const
+    const StockData& stock,
+    int currentIndex
+) const
 {
-    // [조건문, 논리 OR, 멤버 함수 호출]
-    if (!isValid() ||
-        currentIndex < longPeriod ||
+    // [조건문, 논리 연산자]
+    if (!isValid())
+    {
+        return TradeSignal::INVALID;
+    }
+
+    // [조건문, 비교 연산자]
+    if (currentIndex < longPeriod ||
         currentIndex >= stock.getPriceCount())
     {
         return TradeSignal::INVALID;
     }
 
     // [지역 변수, 멤버 함수 호출]
-    double prevShort =
-        stock.calculateMAAt(currentIndex - 1, shortPeriod);
+    double previousShortMA =
+        stock.calculateMAAt(
+            currentIndex - 1,
+            shortPeriod
+        );
 
-    double prevLong =
-        stock.calculateMAAt(currentIndex - 1, longPeriod);
+    double previousLongMA =
+        stock.calculateMAAt(
+            currentIndex - 1,
+            longPeriod
+        );
 
-    double currShort =
-        stock.calculateMAAt(currentIndex, shortPeriod);
+    double currentShortMA =
+        stock.calculateMAAt(
+            currentIndex,
+            shortPeriod
+        );
 
-    double currLong =
-        stock.calculateMAAt(currentIndex, longPeriod);
+    double currentLongMA =
+        stock.calculateMAAt(
+            currentIndex,
+            longPeriod
+        );
 
-    // [조건문, 비교 연산자, 논리 AND]
-    // 골든크로스
-    if (prevShort <= prevLong &&
-        currShort > currLong)
+    // [조건문, 논리 연산자, 비교 연산자]
+    if (previousShortMA <= previousLongMA &&
+        currentShortMA > currentLongMA)
     {
         return TradeSignal::BUY;
     }
 
-    // [조건문, 비교 연산자, 논리 AND]
-    // 데드크로스
-    if (prevShort >= prevLong &&
-        currShort < currLong)
+    // [조건문, 논리 연산자, 비교 연산자]
+    if (previousShortMA >= previousLongMA &&
+        currentShortMA < currentLongMA)
     {
         return TradeSignal::SELL;
     }
@@ -95,7 +97,7 @@ TradeSignal TradingStrategy::generateSignal(
     return TradeSignal::HOLD;
 }
 
-// [함수 정의, switch 선택문, 열거형]
+// [함수, 열거형, switch문]
 const char* signalToString(TradeSignal signal)
 {
     switch (signal)
@@ -109,7 +111,16 @@ const char* signalToString(TradeSignal signal)
     case TradeSignal::HOLD:
         return "HOLD";
 
-    default:
+    case TradeSignal::INVALID:
         return "INVALID";
+
+    default:
+        return "UNKNOWN";
     }
+}
+
+// [접근자, const 멤버 함수, 반환문]
+int TradingStrategy::getLongPeriod() const
+{
+    return longPeriod;
 }

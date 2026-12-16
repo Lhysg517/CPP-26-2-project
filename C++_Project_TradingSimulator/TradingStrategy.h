@@ -3,7 +3,7 @@
 
 #include "StockData.h"
 
-// [열거형, enum class]
+// [열거형]
 enum class TradeSignal
 {
     BUY,
@@ -22,20 +22,25 @@ private:
 
 public:
     // [생성자, 매개변수]
-    TradingStrategy(int shortP, int longP);
+    TradingStrategy(int shortPeriod, int longPeriod);
 
-    // [const 멤버 함수, 반환형]
+    // [const 멤버 함수]
     void printInfo() const;
+
+    // [bool 반환형, const 멤버 함수]
     bool isValid() const;
 
-    // 12월 2일 추가
-    // [참조자, const, 열거형 반환형, 멤버 함수]
+    // [멤버 함수, const 참조자, 열거형]
     TradeSignal generateSignal(
         const StockData& stock,
-        int currentIndex) const;
+        int currentIndex
+    ) const;
+
+    // [접근자, const 멤버 함수]
+    int getLongPeriod() const;
 };
 
-// [함수 선언, 열거형 매개변수, 포인터 반환형]
+// [함수 선언, 열거형, 포인터]
 const char* signalToString(TradeSignal signal);
 
 #endif
