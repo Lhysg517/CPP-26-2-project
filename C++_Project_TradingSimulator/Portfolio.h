@@ -12,6 +12,8 @@ private:
     // [접근 지정자, 데이터 은닉, 멤버 변수]
     double cash;
     int shares;
+    double feeRate;
+    double totalFees;
 
     // [STL vector, 템플릿, 객체]
     std::vector<Transaction> transactions;
@@ -21,16 +23,18 @@ public:
     Portfolio(double initialCash);
 
     // [멤버 함수, bool 반환형, 기본 인수]
-    // day가 0이면 날짜가 지정되지 않은 기존 수동 매매를 뜻한다.
     bool buy(double price, int quantity, int day = 0);
     bool sell(double price, int quantity, int day = 0);
 
-    // [const 멤버 함수, 접근자]
-    void printAccount(double currentPrice) const;
+    // [접근자, const 멤버 함수]
+    bool setFeeRate(double newFeeRate);
+    double getTotalFees() const;
     double getTotalAsset(double currentPrice) const;
+    std::size_t getTransactionCount() const;
+
+    void printAccount(double currentPrice) const;
     void printTransactions() const;
     void printTransactionSummary() const;
-    std::size_t getTransactionCount() const;
 };
 
 #endif

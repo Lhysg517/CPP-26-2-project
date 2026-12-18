@@ -4,6 +4,7 @@
 #include <fstream>
 #include <string>
 #include <filesystem>
+
 #include "StockData.h"
 #include "Portfolio.h"
 #include "TradingStrategy.h"
@@ -50,11 +51,14 @@ void runSignalTest(const char* testName,
               << " | " << (passed ? "PASS" : "FAIL")
               << std::endl;
 
-    // [조건문, 증가 연산자]
     if (passed)
+    {
         passCount++;
+    }
     else
+    {
         failCount++;
+    }
 }
 
 // [함수, 참조자, const, bool 반환형, 열거형]
@@ -87,25 +91,30 @@ bool executeSignalTrade(Portfolio& account,
     double price = stock.getPriceAt(index);
 
     if (signal == TradeSignal::BUY)
+    {
         return account.buy(price, quantity, index + 1);
+    }
 
     if (signal == TradeSignal::SELL)
+    {
         return account.sell(price, quantity, index + 1);
+    }
 
     return false;
 }
 
-// [함수, const 참조자, 매개변수, 객체]
+// [함수, const 참조자, 매개변수, 기본 인수]
 void runBasicBacktest(const StockData& stock,
                       const TradingStrategy& strategy,
                       double initialCash,
-                      int quantity)
+                      int quantity,
+                      double feeRate = 0.0)
 {
     // [조건문, 논리 연산자]
     if (initialCash <= 0 ||
         quantity <= 0 ||
-        stock.getPriceCount() <= strategy.getLongPeriod() ||
-        !strategy.isValid())
+        !strategy.isValid() ||
+        stock.getPriceCount() <= strategy.getLongPeriod())
     {
         std::cout << "Backtest Failed: Invalid Input"
                   << std::endl;
@@ -114,6 +123,15 @@ void runBasicBacktest(const StockData& stock,
 
     // [객체, 생성자, 지역 변수]
     Portfolio backtestAccount(initialCash);
+
+    // [멤버 함수, 조건문]
+    if (!backtestAccount.setFeeRate(feeRate))
+    {
+        std::cout << "Backtest Failed: Invalid Fee Rate"
+                  << std::endl;
+        return;
+    }
+
     int executedTrades = 0;
     bool hasPosition = false;
 
@@ -122,6 +140,11 @@ void runBasicBacktest(const StockData& stock,
     double maxDrawdown = 0.0;
 
     std::cout << "\n[Basic Backtest]" << std::endl;
+
+    // [산술 연산자, 표준 출력]
+    std::cout << "Trading Fee Rate: "
+              << feeRate * 100.0
+              << "%" << std::endl;
 
     // [for 반복문, 멤버 함수 호출]
     for (int index = strategy.getLongPeriod();
@@ -133,7 +156,8 @@ void runBasicBacktest(const StockData& stock,
             strategy.generateSignal(stock, index);
 
         // [지역 변수, 멤버 함수 호출]
-        double currentPrice = stock.getPriceAt(index);
+        double currentPrice =
+            stock.getPriceAt(index);
 
         std::cout << "Day " << index + 1
                   << " | Price: " << currentPrice
@@ -144,7 +168,9 @@ void runBasicBacktest(const StockData& stock,
         if (signal == TradeSignal::BUY && !hasPosition)
         {
             if (backtestAccount.buy(
-                    currentPrice, quantity, index + 1))
+                    currentPrice,
+                    quantity,
+                    index + 1))
             {
                 hasPosition = true;
                 executedTrades++;
@@ -153,7 +179,9 @@ void runBasicBacktest(const StockData& stock,
         else if (signal == TradeSignal::SELL && hasPosition)
         {
             if (backtestAccount.sell(
-                    currentPrice, quantity, index + 1))
+                    currentPrice,
+                    quantity,
+                    index + 1))
             {
                 hasPosition = false;
                 executedTrades++;
@@ -161,8 +189,13 @@ void runBasicBacktest(const StockData& stock,
         }
         else
         {
-            std::cout << "Trade Skipped" << std::endl;
+            std::cout << "Trade Skipped"
+                      << std::endl;
         }
+
+        // ==========================================
+        // MDD 계산
+        // ==========================================
 
         // [멤버 함수 호출, 산술 연산자]
         double currentAsset =
@@ -178,6 +211,7 @@ void runBasicBacktest(const StockData& stock,
         double drawdown =
             (currentAsset - peakAsset) / peakAsset * 100.0;
 
+        // [조건문, 비교 연산자]
         if (drawdown < maxDrawdown)
         {
             maxDrawdown = drawdown;
@@ -190,7 +224,7 @@ void runBasicBacktest(const StockData& stock,
     // [멤버 함수, 반복문, 거래 통계]
     backtestAccount.printTransactionSummary();
 
-    // [지역 변수, 산술 연산자]
+    // [지역 변수, 산술 연산자, 멤버 함수 호출]
     double lastPrice =
         stock.getPriceAt(stock.getPriceCount() - 1);
 
@@ -209,14 +243,19 @@ void runBasicBacktest(const StockData& stock,
 
     backtestAccount.printAccount(lastPrice);
 
-    // [출력 형식 지정자, 표준 출력]
+    // [출력 형식 지정자]
     std::cout << "Return Rate: "
-              << std::fixed << std::setprecision(2)
-              << returnRate << "%" << std::endl;
+              << std::fixed
+              << std::setprecision(2)
+              << returnRate << "%"
+              << std::endl;
 
+    // [출력 형식 지정자]
     std::cout << "Max Drawdown: "
-              << std::fixed << std::setprecision(2)
-              << maxDrawdown << "%" << std::endl;
+              << std::fixed
+              << std::setprecision(2)
+              << maxDrawdown << "%"
+              << std::endl;
 
     std::cout << std::defaultfloat
               << std::setprecision(6);
@@ -251,15 +290,17 @@ int main()
     // 2. 이동평균선 계산
     // ==========================================
 
-    // [멤버 함수, 반환값]
+    // [멤버 함수, 인수, 반환값]
     std::cout << "\n[Moving Average Analysis]"
               << std::endl;
 
     std::cout << "3-Day MA: "
-              << stock1.calculateMA(3) << std::endl;
+              << stock1.calculateMA(3)
+              << std::endl;
 
     std::cout << "5-Day MA: "
-              << stock1.calculateMA(5) << std::endl;
+              << stock1.calculateMA(5)
+              << std::endl;
 
     // ==========================================
     // 3. 날짜별 이동평균 계산
@@ -272,10 +313,12 @@ int main()
               << std::endl;
 
     std::cout << "Day 5 MA: "
-              << stock1.calculateMAAt(4, 5) << std::endl;
+              << stock1.calculateMAAt(4, 5)
+              << std::endl;
 
     std::cout << "Day 6 MA: "
-              << stock1.calculateMAAt(5, 5) << std::endl;
+              << stock1.calculateMAAt(5, 5)
+              << std::endl;
 
     // ==========================================
     // 4. 날짜별 주가 조회
@@ -286,29 +329,35 @@ int main()
               << std::endl;
 
     std::cout << "Day 1 Price: "
-              << stock1.getPriceAt(0) << std::endl;
+              << stock1.getPriceAt(0)
+              << std::endl;
 
     std::cout << "Day 5 Price: "
-              << stock1.getPriceAt(4) << std::endl;
+              << stock1.getPriceAt(4)
+              << std::endl;
 
     std::cout << "Day 6 Price: "
-              << stock1.getPriceAt(5) << std::endl;
+              << stock1.getPriceAt(5)
+              << std::endl;
 
     // [조건문, 범위 검사]
     std::cout << "\n[Invalid Price Lookup Test]"
               << std::endl;
 
-    double invalidPrice = stock1.getPriceAt(30);
+    double invalidPrice =
+        stock1.getPriceAt(30);
 
     std::cout << "Invalid Lookup Return: "
-              << invalidPrice << std::endl;
+              << invalidPrice
+              << std::endl;
 
     // ==========================================
     // 5. 수동 포트폴리오 모의 매매
     // ==========================================
 
     // [포인터, new 연산자, 동적 객체 생성]
-    Portfolio* account = new Portfolio(1000000);
+    Portfolio* account =
+        new Portfolio(1000000);
 
     std::cout << "\n[Trading Simulation]"
               << std::endl;
@@ -399,10 +448,14 @@ int main()
 
     // [for 반복문, 멤버 함수]
     for (int i = 0; i < 6; i++)
+    {
         flatStock.addPrice(100);
+    }
 
     for (int i = 0; i < 4; i++)
+    {
         shortStock.addPrice(100);
+    }
 
     // [지역 변수, 초기화]
     int passCount = 0;
@@ -415,60 +468,71 @@ int main()
     runSignalTest(
         "01 HOLD without crossover",
         strategy1.generateSignal(signalStock, 7),
-        TradeSignal::HOLD, passCount, failCount);
+        TradeSignal::HOLD,
+        passCount, failCount);
 
     runSignalTest(
         "02 BUY golden cross",
         strategy1.generateSignal(signalStock, 8),
-        TradeSignal::BUY, passCount, failCount);
+        TradeSignal::BUY,
+        passCount, failCount);
 
     runSignalTest(
         "03 SELL dead cross",
         strategy1.generateSignal(signalStock, 12),
-        TradeSignal::SELL, passCount, failCount);
+        TradeSignal::SELL,
+        passCount, failCount);
 
     runSignalTest(
         "04 HOLD with constant prices",
         strategy1.generateSignal(flatStock, 5),
-        TradeSignal::HOLD, passCount, failCount);
+        TradeSignal::HOLD,
+        passCount, failCount);
 
     runSignalTest(
         "05 First day without previous long MA",
         strategy1.generateSignal(signalStock, 4),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     runSignalTest(
         "06 Too few price records",
         strategy1.generateSignal(shortStock, 3),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     runSignalTest(
         "07 Negative index",
         strategy1.generateSignal(signalStock, -1),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     runSignalTest(
         "08 Index beyond last record",
         strategy1.generateSignal(signalStock, 13),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     runSignalTest(
         "09 Short period greater than long",
         strategy2.generateSignal(signalStock, 8),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     runSignalTest(
         "10 Zero short period",
         zeroPeriodStrategy.generateSignal(signalStock, 8),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     runSignalTest(
         "11 Equal periods",
         samePeriodStrategy.generateSignal(signalStock, 8),
-        TradeSignal::INVALID, passCount, failCount);
+        TradeSignal::INVALID,
+        passCount, failCount);
 
     // ==========================================
-    // 10. 테스트 결과 집계
+    // 10. 신호 테스트 결과 집계
     // ==========================================
 
     // [산술 연산자, 표준 출력]
@@ -482,7 +546,8 @@ int main()
               << failCount << std::endl;
 
     std::cout << "TOTAL: "
-              << passCount + failCount << std::endl;
+              << passCount + failCount
+              << std::endl;
 
     // ==========================================
     // 11. 신호 기반 자동 모의 매매
@@ -497,19 +562,27 @@ int main()
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 7, 2))
+    {
         executedTrades++;
+    }
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 8, 2))
+    {
         executedTrades++;
+    }
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 9, 2))
+    {
         executedTrades++;
+    }
 
     if (executeSignalTrade(
             autoAccount, signalStock, strategy1, 12, 2))
+    {
         executedTrades++;
+    }
 
     std::cout << "Executed Trades: "
               << executedTrades << std::endl;
@@ -523,7 +596,10 @@ int main()
 
     // [함수 호출, 객체, 인수]
     runBasicBacktest(
-        signalStock, strategy1, 1000, 2);
+        signalStock,
+        strategy1,
+        1000,
+        2);
 
     // ==========================================
     // 13. 거래 날짜 및 유효성 검사
@@ -532,7 +608,7 @@ int main()
     // [객체, 생성자]
     Portfolio validationAccount(500);
 
-    // [bool 반환형, 조건문]
+    // [bool 반환형, 조건문, 비교 연산자]
     bool invalidDay =
         validationAccount.buy(100, 1, -1);
 
@@ -578,10 +654,12 @@ int main()
 
     // [멤버 함수, STL vector]
     validationAccount.printTransactions();
+
+    // [멤버 함수, 거래 통계]
     validationAccount.printTransactionSummary();
 
     // ==========================================
-    // 14. 거래 내역이 없는 경우
+    // 14. 거래 기록이 없는 경우
     // ==========================================
 
     // [객체, 생성자, const 멤버 함수]
@@ -638,7 +716,10 @@ int main()
 
             // [함수 호출, 객체, 인수]
             runBasicBacktest(
-                csvStock, strategy1, 1000, 2);
+                csvStock,
+                strategy1,
+                1000,
+                2);
         }
         else
         {
@@ -646,6 +727,61 @@ int main()
                       << std::endl;
         }
     }
+
+    // ==========================================
+    // 16. 12월 17일: 수수료 적용 백테스팅
+    // ==========================================
+
+    // [함수 호출, 매개변수, double 자료형]
+    std::cout << "\n[Dec17 Trading Fee Test: 0.10%]"
+              << std::endl;
+
+    runBasicBacktest(
+        signalStock,
+        strategy1,
+        1000,
+        2,
+        0.001);
+
+    // ==========================================
+    // 17. 수수료 설정 오류 검사
+    // ==========================================
+
+    // [객체, 생성자]
+    Portfolio feeTestAccount(100);
+
+    // [bool 자료형, 논리 NOT, 멤버 함수 호출]
+    bool invalidFeeRejected =
+        !feeTestAccount.setFeeRate(-0.01);
+
+    bool validFeeAccepted =
+        feeTestAccount.setFeeRate(0.001);
+
+    bool feeBuyExecuted =
+        feeTestAccount.buy(50, 1, 1);
+
+    bool postTradeRateChangeRejected =
+        !feeTestAccount.setFeeRate(0.002);
+
+    // [표준 출력, 조건 연산자]
+    std::cout << "\n[Fee Validation Test]"
+              << std::endl;
+
+    std::cout << "Invalid Fee Rejected: "
+              << (invalidFeeRejected ? "PASS" : "FAIL")
+              << std::endl;
+
+    std::cout << "Valid Fee Accepted: "
+              << (validFeeAccepted ? "PASS" : "FAIL")
+              << std::endl;
+
+    std::cout << "Fee Buy Executed: "
+              << (feeBuyExecuted ? "PASS" : "FAIL")
+              << std::endl;
+
+    std::cout << "Post-Trade Rate Change Rejected: "
+              << (postTradeRateChangeRejected ? "PASS" : "FAIL")
+              << std::endl;
 
     // [반환문]
     return 0;
